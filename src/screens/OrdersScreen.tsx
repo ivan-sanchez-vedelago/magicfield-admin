@@ -40,6 +40,7 @@ interface SalesAudit {
   deliveryType: string | null;
   shippingStreet: string | null;
   shippingStreetNumber: string | null;
+  shippingBranchManual: boolean | null;
   shippingFloor: string | null;
   shippingApartment: string | null;
   shippingCity: string | null;
@@ -62,6 +63,7 @@ interface GroupedOrder {
   deliveryType: string | null;
   shippingStreet: string | null;
   shippingStreetNumber: string | null;
+  shippingBranchManual: boolean | null;
   shippingFloor: string | null;
   shippingApartment: string | null;
   shippingCity: string | null;
@@ -206,6 +208,7 @@ export const OrdersScreen: React.FC<Props> = ({ navigation, route }) => {
         deliveryType: items[0].deliveryType ?? null,
         shippingStreet: items[0].shippingStreet ?? null,
         shippingStreetNumber: items[0].shippingStreetNumber ?? null,
+        shippingBranchManual: items[0].shippingBranchManual ?? false,
         shippingFloor: items[0].shippingFloor ?? null,
         shippingApartment: items[0].shippingApartment ?? null,
         shippingCity: items[0].shippingCity ?? null,
@@ -281,6 +284,8 @@ export const OrdersScreen: React.FC<Props> = ({ navigation, route }) => {
         + (order.shippingCity ? `, ${toTitleCase(order.shippingCity)}` : '')
         + (order.shippingProvince ? `, ${toTitleCase(order.shippingProvince)}` : ''),
       (order.shippingPostalCode ? `Codigo postal: ${order.shippingPostalCode}` : ''),
+      (order.shippingBranchManual ? 'Sucursal ingresada manualmente' : ''),
+      (order.shippingBranchManual ? 'REVISAR: confirmar que sea un punto habilitado antes de despachar' : ''),
       (order.total ? `Costo total: $${order.total}` : ''),
     ].filter(Boolean).join('\n');
 
@@ -352,6 +357,9 @@ export const OrdersScreen: React.FC<Props> = ({ navigation, route }) => {
                         {order.customerName} {order.customerLastName}
                       </Text>
                       <Text style={styles.orderDate}>{formatDate(order.saleDate)}</Text>
+                      {order.shippingBranchManual && (
+                        <Text style={styles.branchReviewBadge}>Revisar sucursal manual</Text>
+                      )}
                     </View>
                   </View>
                   <View style={styles.cardHeaderRight}>
@@ -375,6 +383,13 @@ export const OrdersScreen: React.FC<Props> = ({ navigation, route }) => {
                 {/* Contenido expandible */}
                 {isExpanded && (
                   <View style={styles.cardBody}>
+                    {order.shippingBranchManual && (
+                      <View style={styles.branchReviewNotice}>
+                        <Text style={styles.branchReviewNoticeText}>
+                          Sucursal ingresada manualmente. Verificar que sea un punto habilitado antes de despachar.
+                        </Text>
+                      </View>
+                    )}
                     {/* Datos del cliente + envío — toca para copiar todo */}
                     <TouchableOpacity
                       onPress={() => handleCopyOrder(order)}
@@ -543,7 +558,6 @@ const styles = StyleSheet.create({
   cardHeaderLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
     flex: 1,
   },
   dot: {
@@ -561,6 +575,25 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#9ca3af',
     marginTop: 2,
+  },
+  branchReviewBadge: {
+    color: '#b45309',
+    fontSize: 11,
+    fontWeight: '700',
+    marginTop: 3,
+  },
+  branchReviewNotice: {
+    backgroundColor: '#fffbeb',
+    borderColor: '#f59e0b',
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: 12,
+    gap: 10,
+  },
+  branchReviewNoticeText: {
+    color: '#92400e',
+    fontSize: 13,
+    fontWeight: '600',
   },
   cardHeaderRight: {
     alignItems: 'flex-end',
